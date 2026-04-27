@@ -1,0 +1,69 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./app:/app
+      - ./agent/credentials:/app/credentials
+    env_file:
+      - .env
+    depends_on:
+      - db
+      - redis
+
+  db:
+    image: postgres:17
+    ports:
+      - "5432:5432"
+    env_file:
+      - .env
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  pgadmin:
+    image: dpage/pgadmin4
+    ports:
+      - "5050:80"
+    env_file:
+      - .env
+    depends_on:
+      - db
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  evolution:
+    image: atendai/evolution-api:latest
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    depends_on:
+      - db
+      - redis
+    volumes:
+      - evolution_instances:/evolution/instances
+
+  agent:
+    build: ./agent
+    env_file:
+      - .env
+    depends_on:
+      - redis
+    ports:
+      - "8090:8090"
+    volumes:
+      - ./agent/credentials:/app/credentials
+    command: >
+      sh -c "celery -A main worker --loglevel=info &
+             celery -A main beat --loglevel=info"
+
+volumes:
+  postgres_data:
+  redis_data:
+  evolution_instances:

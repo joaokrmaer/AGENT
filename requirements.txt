@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+psycopg2-binary
+gspread
+google-auth-oauthlib
+google-genai
+httpx
+python-dotenv
+redis
